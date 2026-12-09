@@ -20,7 +20,7 @@ public final class DadosDeTeste {
 
 	public void limparBanco() {
 		jdbc.sql("""
-				truncate table movimentacao_estoque, saldo_estoque, produto,
+				truncate table item_venda, venda, movimentacao_estoque, saldo_estoque, produto,
 				    idempotencia_criacao_categoria, categoria
 				""").update();
 	}
@@ -41,6 +41,10 @@ public final class DadosDeTeste {
 	}
 
 	public UUID produto(String sku, String nome, UUID categoria) {
+		return produto(sku, nome, categoria, new BigDecimal("10.00"));
+	}
+
+	public UUID produto(String sku, String nome, UUID categoria, BigDecimal preco) {
 		UUID identificador = UUID.randomUUID();
 		Timestamp agora = Timestamp.from(Instant.now());
 		jdbc.sql("""
@@ -51,11 +55,33 @@ public final class DadosDeTeste {
 				.param("identificador", identificador)
 				.param("sku", sku)
 				.param("nome", nome)
-				.param("preco", new BigDecimal("10.00"))
+				.param("preco", preco)
 				.param("categoria", categoria)
 				.param("agora", agora)
 				.update();
 		return identificador;
+	}
+
+	public void saldo(UUID produto, int quantidade) {
+		jdbc.sql("""
+				insert into saldo_estoque (identificador_produto, quantidade, atualizado_em)
+				values (:produto, :quantidade, now())
+				on conflict (identificador_produto) do update set quantidade = excluded.quantidade
+				""")
+				.param("produto", produto)
+				.param("quantidade", quantidade)
+				.update();
+	}
+
+	public int saldoDe(UUID produto) {
+		return jdbc.sql("select coalesce(max(quantidade), 0) from saldo_estoque where identificador_produto = :produto")
+				.param("produto", produto)
+				.query(Integer.class)
+				.single();
+	}
+
+	public long contar(String tabela) {
+		return jdbc.sql("select count(*) from " + tabela).query(Long.class).single();
 	}
 
 }
