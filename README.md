@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/vsalescode/mini-erp/actions/workflows/ci.yml/badge.svg)](https://github.com/vsalescode/mini-erp/actions/workflows/ci.yml)
 
-API de um mini ERP para controle de estoque e vendas, feita com Spring Boot, PostgreSQL e Flyway, organizada como um monólito modular com arquitetura hexagonal. Tem catálogo (categorias e produtos), controle de estoque e vendas com baixa de estoque.
+API de um mini ERP para controle de estoque e vendas, feita com Spring Boot, PostgreSQL e Flyway, organizada como um monólito modular com arquitetura hexagonal. Tem catálogo (categorias e produtos), controle de estoque, vendas com baixa de estoque e um relatório de produtos mais vendidos escrito em SQL.
 
 ## Funcionalidades
 
@@ -14,6 +14,7 @@ API de um mini ERP para controle de estoque e vendas, feita com Spring Boot, Pos
 - Saldo que nunca fica negativo, nem com saídas simultâneas, e movimentações idempotentes
 - Vendas com vários itens e baixa de estoque na mesma transação: se faltar estoque de um item, nada é gravado
 - Venda repetida não baixa o estoque duas vezes, e o preço de cada item fica guardado como era no momento da venda
+- Relatório de produtos mais vendidos num período, com ranking, participação no faturamento e saldo atual
 - Erros no formato Problem Details (RFC 9457), com mensagens em português
 - Health check pelo Spring Boot Actuator
 
@@ -66,6 +67,7 @@ Profiles:
 | `POST` | `/api/vendas` | Registra uma venda e baixa o estoque. Exige o cabeçalho `Idempotency-Key` |
 | `GET` | `/api/vendas/{id}` | Busca uma venda |
 | `GET` | `/api/vendas` | Lista com `pagina` e `tamanho`, da mais recente para a mais antiga |
+| `GET` | `/api/relatorios/produtos-mais-vendidos` | Ranking com `inicio`, `fim`, `limite` e `criterio` |
 
 Repetir a mesma chave com o mesmo conteúdo devolve a categoria já criada; repetir a chave com outro conteúdo responde `422`. Um nome já usado responde `409`.
 
@@ -106,13 +108,21 @@ Invoke-RestMethod -Method Post http://localhost:8080/api/vendas `
 
 Falta de estoque em qualquer item responde `409` e não grava nada. Produto inexistente ou inativo responde `422`, e o mesmo produto em dois itens responde `400`.
 
+Relatório:
+
+```powershell
+Invoke-RestMethod 'http://localhost:8080/api/relatorios/produtos-mais-vendidos?inicio=2026-12-01&fim=2026-12-31&limite=10&criterio=FATURAMENTO'
+```
+
+As datas são `yyyy-MM-dd`, incluídas, em UTC, com no máximo 366 dias. `criterio` aceita `FATURAMENTO` (padrão) ou `QUANTIDADE`, e `limite` vai de 1 a 100. A resposta traz o total de vendas e o faturamento do período e, para cada produto, a posição (empates ficam na mesma posição), as unidades vendidas, o faturamento, a participação percentual e o saldo atual. A consulta usa CTEs e as funções de janela `rank()` e `sum() over ()`, em [AdaptadorConsultasDeVendas](src/main/java/com/vsalescode/minierp/relatorios/adaptador/saida/persistencia/AdaptadorConsultasDeVendas.java).
+
 ## Testes
 
 ```powershell
 .\mvnw.cmd clean verify
 ```
 
-A suíte tem testes unitários do domínio e dos casos de uso e testes de integração da persistência e da API com um PostgreSQL real, criado pelo Testcontainers (precisa do Docker ativo). Os testes de concorrência disparam requisições simultâneas: oito com a mesma chave criam uma única categoria, 25 saídas de uma unidade contra um saldo de 10 deixam passar exatamente 10, e 20 vendas com os mesmos produtos em ordens diferentes terminam sem deadlock. O CI roda a suíte completa em cada pull request.
+A suíte tem testes unitários do domínio e dos casos de uso e testes de integração da persistência e da API com um PostgreSQL real, criado pelo Testcontainers (precisa do Docker ativo). Os testes de concorrência disparam requisições simultâneas: oito com a mesma chave criam uma única categoria, 25 saídas de uma unidade contra um saldo de 10 deixam passar exatamente 10, e 20 vendas com os mesmos produtos em ordens diferentes terminam sem deadlock. O relatório é testado com vendas nas bordas do período, empates no ranking e período sem vendas. O CI roda a suíte completa em cada pull request.
 
 ## Decisões de projeto
 
@@ -121,13 +131,13 @@ A suíte tem testes unitários do domínio e dos casos de uso e testes de integr
 - **Regras garantidas pelo banco:** o nome único é um índice em `lower(nome)`, que vale mesmo com concorrência.
 - **Saldo com instruções atômicas:** a saída é um `update` que só subtrai quando há quantidade suficiente, então não existe janela entre ler e gravar o saldo. Detalhes no [ADR 002](docs/adr/002-saldo-de-estoque-com-instrucoes-atomicas.md).
 - **Venda e estoque na mesma transação:** a baixa de cada item entra na transação da venda, sempre na ordem dos produtos, o que evita deadlock entre vendas simultâneas. Detalhes no [ADR 003](docs/adr/003-venda-e-baixa-de-estoque-na-mesma-transacao.md).
-- **Módulos conversam por casos de uso:** produto consulta categoria, e estoque consulta produto, pelos casos de uso públicos de cada módulo, sem ler as tabelas um do outro.
+- **Módulos conversam por casos de uso:** produto consulta categoria, estoque consulta produto e vendas consulta catálogo e estoque pelos casos de uso públicos de cada módulo, sem ler as tabelas um do outro. A exceção são os relatórios, que só leem e agregam, e por isso consultam as tabelas direto numa única instrução SQL.
 - **Schema versionado:** todas as tabelas nascem de migrations do Flyway, e o Hibernate só valida o mapeamento.
 
 ## Limitações e próximos passos
 
 - Cancelamento de venda com devolução ao estoque
-- Relatório em SQL de produtos mais vendidos e estoque abaixo do mínimo
+- Estoque mínimo por produto e relatório de produtos abaixo dele
 - Edição e desativação de produtos, e consulta do histórico de movimentações
 - Autenticação
 
