@@ -30,6 +30,14 @@ public final class Categoria {
 		return new Categoria(identificador, nome, descricao, criadaEm);
 	}
 
+	public static Categoria reconstituir(IdentificadorCategoria identificador, String nome, String descricao,
+			boolean ativa, Instant criadaEm, Instant atualizadaEm) {
+		Categoria categoria = new Categoria(identificador, nome, descricao, criadaEm);
+		categoria.ativa = ativa;
+		categoria.atualizadaEm = categoria.exigirDataAtualOuFutura(atualizadaEm);
+		return categoria;
+	}
+
 	public void atualizarDados(String nome, String descricao, Instant alteradaEm) {
 		String nomeNormalizado = normalizarNome(nome);
 		String descricaoNormalizada = normalizarDescricao(descricao);
