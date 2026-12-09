@@ -17,10 +17,15 @@ import com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.entrada.Consult
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.entrada.CriarCategoriaCasoDeUso;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.entrada.ListarCategoriasCasoDeUso;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
+
 import lombok.RequiredArgsConstructor;
 
+@Tag(name = "Categorias", description = "Categorias do catálogo")
 @RestController
 @RequestMapping("/api/categorias")
 @RequiredArgsConstructor
@@ -33,6 +38,7 @@ class ControladorCategorias {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
+	@Operation(summary = "Cria uma categoria (exige Idempotency-Key)")
 	RespostaCategoria criar(
 			@RequestHeader(CABECALHO_IDEMPOTENCIA) @Size(max = 255) String chaveIdempotencia,
 			@RequestBody @Valid RequisicaoCriarCategoria requisicao) {
@@ -44,6 +50,7 @@ class ControladorCategorias {
 	}
 
 	@GetMapping
+	@Operation(summary = "Lista categorias com filtros, paginação e ordenação")
 	RespostaPaginaCategorias listar(
 			@RequestParam(required = false) String nome,
 			@RequestParam(required = false) Boolean ativa,
