@@ -12,23 +12,10 @@ import javax.sql.DataSource;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.test.context.ActiveProfiles;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
-import org.testcontainers.utility.DockerImageName;
 
-@SpringBootTest(useMainMethod = SpringBootTest.UseMainMethod.ALWAYS)
-@ActiveProfiles("test")
-@Testcontainers
-class MiniErpAplicacaoTestes {
+import com.vsalescode.minierp.suporte.TesteIntegracao;
 
-	@Container
-	@ServiceConnection
-	static final PostgreSQLContainer POSTGRESQL = new PostgreSQLContainer(
-			DockerImageName.parse("postgres:18.6-alpine"));
+class MiniErpAplicacaoTestes extends TesteIntegracao {
 
 	@Autowired
 	private DataSource fonteDeDados;

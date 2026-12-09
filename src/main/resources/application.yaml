@@ -3,7 +3,7 @@ spring:
     name: mini-erp
   datasource:
     hikari:
-      connection-init-sql: SET TIME ZONE 'UTC'
+      connection-init-sql: SET TIME ZONE 'UTC'; SET search_path TO mini_erp
   flyway:
     clean-disabled: true
     default-schema: mini_erp
