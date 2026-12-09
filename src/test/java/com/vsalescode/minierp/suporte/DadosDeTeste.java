@@ -80,6 +80,39 @@ public final class DadosDeTeste {
 				.single();
 	}
 
+	/** Grava uma venda direto no banco, sem baixar estoque. Cada item é {produto, quantidade, preço}. */
+	public UUID venda(Instant registradaEm, Object[]... itens) {
+		UUID identificador = UUID.randomUUID();
+		BigDecimal total = BigDecimal.ZERO;
+		for (Object[] item : itens) {
+			total = total.add(((BigDecimal) item[2]).multiply(BigDecimal.valueOf((Integer) item[1])));
+		}
+		jdbc.sql("""
+				insert into venda (identificador, chave_idempotencia, assinatura_solicitacao, total, registrada_em)
+				values (:identificador, :chave, repeat('0', 64), :total, :registradaEm)
+				""")
+				.param("identificador", identificador)
+				.param("chave", identificador.toString())
+				.param("total", total)
+				.param("registradaEm", Timestamp.from(registradaEm))
+				.update();
+		for (Object[] item : itens) {
+			BigDecimal preco = (BigDecimal) item[2];
+			int quantidade = (Integer) item[1];
+			jdbc.sql("""
+					insert into item_venda (identificador_venda, identificador_produto, quantidade, preco_unitario, subtotal)
+					values (:venda, :produto, :quantidade, :preco, :subtotal)
+					""")
+					.param("venda", identificador)
+					.param("produto", item[0])
+					.param("quantidade", quantidade)
+					.param("preco", preco)
+					.param("subtotal", preco.multiply(BigDecimal.valueOf(quantidade)))
+					.update();
+		}
+		return identificador;
+	}
+
 	public long contar(String tabela) {
 		return jdbc.sql("select count(*) from " + tabela).query(Long.class).single();
 	}
