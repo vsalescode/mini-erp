@@ -16,9 +16,14 @@ import com.vsalescode.minierp.estoque.aplicacao.porta.entrada.ComandoRegistrarMo
 import com.vsalescode.minierp.estoque.aplicacao.porta.entrada.ConsultarSaldoCasoDeUso;
 import com.vsalescode.minierp.estoque.aplicacao.porta.entrada.RegistrarMovimentacaoCasoDeUso;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
+
 import lombok.RequiredArgsConstructor;
 
+@Tag(name = "Estoque", description = "Saldo e movimentações de estoque")
 @RestController
 @RequestMapping("/api/produtos/{identificadorProduto}/estoque")
 @RequiredArgsConstructor
@@ -30,12 +35,14 @@ class ControladorEstoque {
 	private final ConsultarSaldoCasoDeUso consultarSaldo;
 
 	@GetMapping
+	@Operation(summary = "Consulta o saldo de um produto")
 	RespostaSaldo saldo(@PathVariable UUID identificadorProduto) {
 		return RespostaSaldo.aPartirDe(consultarSaldo.executar(identificadorProduto));
 	}
 
 	@PostMapping("/movimentacoes")
 	@ResponseStatus(HttpStatus.CREATED)
+	@Operation(summary = "Registra uma entrada ou saída (exige Idempotency-Key)")
 	RespostaMovimentacao movimentar(
 			@PathVariable UUID identificadorProduto,
 			@RequestHeader(CABECALHO_IDEMPOTENCIA) String chaveIdempotencia,

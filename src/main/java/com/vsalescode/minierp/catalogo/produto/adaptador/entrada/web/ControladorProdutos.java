@@ -19,9 +19,14 @@ import com.vsalescode.minierp.catalogo.produto.aplicacao.porta.entrada.ConsultaP
 import com.vsalescode.minierp.catalogo.produto.aplicacao.porta.entrada.CriarProdutoCasoDeUso;
 import com.vsalescode.minierp.catalogo.produto.aplicacao.porta.entrada.ListarProdutosCasoDeUso;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
+
 import lombok.RequiredArgsConstructor;
 
+@Tag(name = "Produtos", description = "Produtos do catálogo")
 @RestController
 @RequestMapping("/api/produtos")
 @RequiredArgsConstructor
@@ -33,6 +38,7 @@ class ControladorProdutos {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
+	@Operation(summary = "Cria um produto numa categoria ativa")
 	RespostaProduto criar(@RequestBody @Valid RequisicaoCriarProduto requisicao) {
 		ComandoCriarProduto comando = new ComandoCriarProduto(
 				requisicao.sku(),
@@ -43,6 +49,7 @@ class ControladorProdutos {
 	}
 
 	@GetMapping("/{identificador}")
+	@Operation(summary = "Busca um produto")
 	RespostaProduto buscar(@PathVariable UUID identificador) {
 		return buscarProduto.executar(identificador)
 				.map(RespostaProduto::aPartirDe)
@@ -50,6 +57,7 @@ class ControladorProdutos {
 	}
 
 	@GetMapping
+	@Operation(summary = "Lista produtos por nome e categoria")
 	RespostaPaginaProdutos listar(
 			@RequestParam(required = false) String nome,
 			@RequestParam(required = false) UUID identificadorCategoria,

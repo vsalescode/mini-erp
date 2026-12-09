@@ -17,8 +17,13 @@ import com.vsalescode.minierp.relatorios.aplicacao.porta.entrada.CriterioRanking
 import com.vsalescode.minierp.relatorios.aplicacao.porta.entrada.GerarRelatorioProdutosMaisVendidosCasoDeUso;
 import com.vsalescode.minierp.relatorios.aplicacao.porta.entrada.RelatorioProdutosMaisVendidos;
 
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import lombok.RequiredArgsConstructor;
 
+@Tag(name = "Relatórios", description = "Relatórios em SQL")
 @RestController
 @RequestMapping("/api/relatorios")
 @RequiredArgsConstructor
@@ -27,6 +32,7 @@ class ControladorRelatorios {
 	private final GerarRelatorioProdutosMaisVendidosCasoDeUso produtosMaisVendidos;
 
 	@GetMapping("/produtos-mais-vendidos")
+	@Operation(summary = "Ranking de produtos mais vendidos no período")
 	RelatorioProdutosMaisVendidos produtosMaisVendidos(
 			@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
 			@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim,

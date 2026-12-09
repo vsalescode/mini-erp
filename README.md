@@ -16,11 +16,12 @@ API de um mini ERP para controle de estoque e vendas, feita com Spring Boot, Pos
 - Venda repetida não baixa o estoque duas vezes, e o preço de cada item fica guardado como era no momento da venda
 - Relatório de produtos mais vendidos num período, com ranking, participação no faturamento e saldo atual
 - Erros no formato Problem Details (RFC 9457), com mensagens em português
+- Documentação interativa da API com Swagger UI (OpenAPI 3)
 - Health check pelo Spring Boot Actuator
 
 ## Tecnologias
 
-Java 21, Spring Boot 4, Spring Data JPA, PostgreSQL 18, Flyway, Testcontainers, JUnit 5, AssertJ, Lombok, Docker Compose, Maven e GitHub Actions.
+Java 21, Spring Boot 4, Spring Data JPA, PostgreSQL 18, Flyway, springdoc-openapi (Swagger), Testcontainers, JUnit 5, AssertJ, Lombok, Docker Compose, Maven e GitHub Actions.
 
 ## Rodando localmente
 
@@ -54,6 +55,8 @@ Profiles:
 - `test`: usado pela suíte, com o PostgreSQL do Testcontainers
 
 ## Uso
+
+Com a aplicação no ar, a documentação interativa fica em [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html). Por ela dá para ver todos os endpoints, os campos de cada requisição e testar as chamadas direto no navegador. A especificação OpenAPI em JSON fica em `/v3/api-docs`, e pode ser importada no Postman ou no Insomnia.
 
 | Método | Rota | Descrição |
 |---|---|---|
