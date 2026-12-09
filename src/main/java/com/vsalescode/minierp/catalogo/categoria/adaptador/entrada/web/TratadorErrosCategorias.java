@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.ExcecaoChaveIdempotenciaInvalida;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.ExcecaoChaveIdempotenciaReutilizada;
+import com.vsalescode.minierp.catalogo.categoria.aplicacao.ExcecaoNomeCategoriaDuplicado;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.ExcecaoPaginacaoInvalida;
 import com.vsalescode.minierp.catalogo.categoria.dominio.ExcecaoCategoriaInvalida;
 
@@ -30,6 +31,11 @@ class TratadorErrosCategorias {
 	@ExceptionHandler(ExcecaoChaveIdempotenciaReutilizada.class)
 	ProblemDetail chaveReutilizada(ExcecaoChaveIdempotenciaReutilizada excecao) {
 		return problema(HttpStatus.UNPROCESSABLE_CONTENT, "Chave de idempotência reutilizada", excecao);
+	}
+
+	@ExceptionHandler(ExcecaoNomeCategoriaDuplicado.class)
+	ProblemDetail nomeDuplicado(ExcecaoNomeCategoriaDuplicado excecao) {
+		return problema(HttpStatus.CONFLICT, "Categoria já existe", excecao);
 	}
 
 	private static ProblemDetail problema(HttpStatus status, String titulo, RuntimeException excecao) {

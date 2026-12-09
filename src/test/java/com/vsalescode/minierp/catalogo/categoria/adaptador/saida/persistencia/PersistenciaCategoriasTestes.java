@@ -19,6 +19,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.CampoOrdenacaoCategoria;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.DirecaoOrdenacao;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.ExcecaoChaveIdempotenciaReutilizada;
+import com.vsalescode.minierp.catalogo.categoria.aplicacao.ExcecaoNomeCategoriaDuplicado;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.entrada.ComandoCriarCategoria;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.entrada.ConsultaCategorias;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.entrada.CriarCategoriaCasoDeUso;
@@ -73,6 +74,21 @@ class PersistenciaCategoriasTestes extends TesteIntegracao {
 				new ComandoCriarCategoria("mesma-chave", "Papelaria", null)))
 				.isInstanceOf(ExcecaoChaveIdempotenciaReutilizada.class);
 		assertThat(quantidadeCategorias()).isEqualTo(1);
+	}
+
+	@Test
+	void rejeitaNomeRepetidoSemDiferenciarMaiusculasELiberaAChave() {
+		criarCategoria.executar(new ComandoCriarCategoria("primeira", "Material escolar", null));
+
+		assertThatThrownBy(() -> criarCategoria.executar(
+				new ComandoCriarCategoria("segunda", "MATERIAL ESCOLAR", null)))
+				.isInstanceOf(ExcecaoNomeCategoriaDuplicado.class)
+				.hasMessage("Já existe uma categoria com o nome \"MATERIAL ESCOLAR\"");
+
+		// A transação recusada não deixa a chave "segunda" reservada: ela pode ser usada de novo.
+		DadosCategoria criada = criarCategoria.executar(new ComandoCriarCategoria("segunda", "Papelaria", null));
+		assertThat(criada.nome()).isEqualTo("Papelaria");
+		assertThat(quantidadeCategorias()).isEqualTo(2);
 	}
 
 	@Test

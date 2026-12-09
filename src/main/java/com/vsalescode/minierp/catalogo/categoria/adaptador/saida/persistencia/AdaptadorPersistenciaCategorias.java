@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -12,6 +14,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Component;
 
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.DirecaoOrdenacao;
+import com.vsalescode.minierp.catalogo.categoria.aplicacao.ExcecaoNomeCategoriaDuplicado;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.saida.CriteriosPesquisaCategorias;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.saida.RepositorioCategorias;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.saida.ResultadoPesquisaCategorias;
@@ -25,6 +28,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 class AdaptadorPersistenciaCategorias implements RepositorioCategorias {
 
+	private static final String INDICE_NOME_UNICO = "uk_categoria_nome";
+
 	private final RepositorioJpaCategorias repositorioJpa;
 
 	@Override
@@ -37,8 +42,27 @@ class AdaptadorPersistenciaCategorias implements RepositorioCategorias {
 		entidade.setCriadaEm(categoria.criadaEm());
 		entidade.setAtualizadaEm(categoria.atualizadaEm());
 
-		// O flush grava a linha na hora, para que o controle de idempotência possa referenciá-la.
-		repositorioJpa.saveAndFlush(entidade);
+		try {
+			// O flush grava a linha na hora: o controle de idempotência pode referenciá-la e a
+			// violação do nome único aparece aqui, onde dá para traduzi-la.
+			repositorioJpa.saveAndFlush(entidade);
+		} catch (DataIntegrityViolationException excecao) {
+			if (violouNomeUnico(excecao)) {
+				throw new ExcecaoNomeCategoriaDuplicado(
+						"Já existe uma categoria com o nome \"" + categoria.nome() + "\"");
+			}
+			throw excecao;
+		}
+	}
+
+	private static boolean violouNomeUnico(DataIntegrityViolationException excecao) {
+		for (Throwable causa = excecao; causa != null; causa = causa.getCause()) {
+			if (causa instanceof ConstraintViolationException violacao
+					&& INDICE_NOME_UNICO.equalsIgnoreCase(violacao.getConstraintName())) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	@Override

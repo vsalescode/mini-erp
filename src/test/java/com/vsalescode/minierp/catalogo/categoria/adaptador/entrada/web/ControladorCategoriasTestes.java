@@ -72,6 +72,21 @@ class ControladorCategoriasTestes extends TesteIntegracao {
 	}
 
 	@Test
+	void respondeConflitoAoRepetirONomeComOutraChave() {
+		criar("chave-a", """
+				{ "nome": "Bebidas" }
+				""");
+
+		MvcTestResult resultado = criar("chave-b", """
+				{ "nome": "bebidas" }
+				""");
+
+		assertThat(resultado).hasStatus(HttpStatus.CONFLICT);
+		assertThat(resultado).bodyJson().extractingPath("$.detail")
+				.isEqualTo("Já existe uma categoria com o nome \"bebidas\"");
+	}
+
+	@Test
 	void exigeOCabecalhoDeIdempotencia() {
 		MvcTestResult resultado = mvc.post().uri("/api/categorias")
 				.contentType(MediaType.APPLICATION_JSON)

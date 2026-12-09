@@ -8,7 +8,7 @@ API de um mini ERP para controle de estoque e vendas, feita com Spring Boot, Pos
 
 ### Criar categoria
 
-A criação exige o cabeçalho `Idempotency-Key`. Repetir a mesma chave com o mesmo conteúdo devolve a categoria já criada, sem duplicar; repetir a chave com outro conteúdo responde `422`.
+A criação exige o cabeçalho `Idempotency-Key`. Repetir a mesma chave com o mesmo conteúdo devolve a categoria já criada, sem duplicar; repetir a chave com outro conteúdo responde `422`. O nome da categoria é único sem diferenciar maiúsculas; um nome já usado responde `409`.
 
 ```powershell
 Invoke-RestMethod -Method Post http://localhost:8080/api/categorias `
