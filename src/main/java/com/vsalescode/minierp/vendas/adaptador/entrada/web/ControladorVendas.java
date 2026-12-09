@@ -19,9 +19,14 @@ import com.vsalescode.minierp.vendas.aplicacao.porta.entrada.ComandoRegistrarVen
 import com.vsalescode.minierp.vendas.aplicacao.porta.entrada.ListarVendasCasoDeUso;
 import com.vsalescode.minierp.vendas.aplicacao.porta.entrada.RegistrarVendaCasoDeUso;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
+
 import lombok.RequiredArgsConstructor;
 
+@Tag(name = "Vendas", description = "Vendas com baixa de estoque")
 @RestController
 @RequestMapping("/api/vendas")
 @RequiredArgsConstructor
@@ -35,6 +40,7 @@ class ControladorVendas {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
+	@Operation(summary = "Registra uma venda e baixa o estoque (exige Idempotency-Key)")
 	RespostaVenda registrar(
 			@RequestHeader(CABECALHO_IDEMPOTENCIA) String chaveIdempotencia,
 			@RequestBody @Valid RequisicaoRegistrarVenda requisicao) {
@@ -47,6 +53,7 @@ class ControladorVendas {
 	}
 
 	@GetMapping("/{identificador}")
+	@Operation(summary = "Busca uma venda")
 	RespostaVenda buscar(@PathVariable UUID identificador) {
 		return buscarVenda.executar(identificador)
 				.map(RespostaVenda::aPartirDe)
@@ -54,6 +61,7 @@ class ControladorVendas {
 	}
 
 	@GetMapping
+	@Operation(summary = "Lista as vendas mais recentes")
 	RespostaPaginaVendas listar(
 			@RequestParam(defaultValue = "0") int pagina,
 			@RequestParam(defaultValue = "20") int tamanho) {
