@@ -1,4 +1,4 @@
-package com.vsalescode.minierp.catalogo.categoria.aplicacao;
+package com.vsalescode.minierp.compartilhado.aplicacao;
 
 public final class ExcecaoPaginacaoInvalida extends RuntimeException {
 

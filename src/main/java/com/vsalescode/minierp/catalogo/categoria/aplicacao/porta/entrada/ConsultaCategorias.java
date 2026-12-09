@@ -2,7 +2,7 @@ package com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.entrada;
 
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.CampoOrdenacaoCategoria;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.DirecaoOrdenacao;
-import com.vsalescode.minierp.catalogo.categoria.aplicacao.ExcecaoPaginacaoInvalida;
+import com.vsalescode.minierp.compartilhado.aplicacao.ExcecaoPaginacaoInvalida;
 
 public record ConsultaCategorias(
 		String nome,

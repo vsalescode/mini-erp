@@ -27,7 +27,7 @@ class ControladorCategoriasTestes extends TesteIntegracao {
 	@BeforeEach
 	void preparar() {
 		mvc = MockMvcTester.from(contexto);
-		jdbc.sql("truncate table idempotencia_criacao_categoria, categoria").update();
+		jdbc.sql("truncate table idempotencia_criacao_categoria, categoria cascade").update();
 	}
 
 	@Test

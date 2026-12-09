@@ -1,4 +1,4 @@
-package com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.saida;
+package com.vsalescode.minierp.compartilhado.aplicacao;
 
 import java.time.Instant;
 
