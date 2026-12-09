@@ -84,6 +84,15 @@ class ControladorCategoriasTestes extends TesteIntegracao {
 	}
 
 	@Test
+	void explicaQuandoOCorpoNaoEUmJsonValido() {
+		MvcTestResult resultado = criar("chave-3", "{ \"nome\": \"Bebidas\", }");
+
+		assertThat(resultado).hasStatus(HttpStatus.BAD_REQUEST);
+		assertThat(resultado).bodyJson().extractingPath("$.detail")
+				.isEqualTo("O corpo da requisição está vazio ou não é um JSON válido");
+	}
+
+	@Test
 	void rejeitaNomeEmBranco() {
 		MvcTestResult resultado = criar("chave-2", """
 				{ "nome": "   " }
