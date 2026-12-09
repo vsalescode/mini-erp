@@ -18,11 +18,11 @@ import com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.entrada.Comando
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.entrada.DadosCategoria;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.saida.ControleIdempotenciaCriacaoCategoria;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.saida.CriteriosPesquisaCategorias;
-import com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.saida.Relogio;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.saida.RepositorioCategorias;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.porta.saida.ResultadoPesquisaCategorias;
 import com.vsalescode.minierp.catalogo.categoria.dominio.Categoria;
 import com.vsalescode.minierp.catalogo.categoria.dominio.IdentificadorCategoria;
+import com.vsalescode.minierp.compartilhado.aplicacao.Relogio;
 
 class ServicoCriarCategoriaTestes {
 

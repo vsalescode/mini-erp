@@ -41,7 +41,7 @@ class PersistenciaCategoriasTestes extends TesteIntegracao {
 
 	@BeforeEach
 	void limparBanco() {
-		jdbc.sql("truncate table idempotencia_criacao_categoria, categoria").update();
+		jdbc.sql("truncate table idempotencia_criacao_categoria, categoria cascade").update();
 	}
 
 	@Test
