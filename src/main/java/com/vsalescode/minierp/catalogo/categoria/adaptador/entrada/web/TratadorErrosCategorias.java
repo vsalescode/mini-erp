@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.ExcecaoChaveIdempotenciaInvalida;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.ExcecaoChaveIdempotenciaReutilizada;
 import com.vsalescode.minierp.catalogo.categoria.aplicacao.ExcecaoNomeCategoriaDuplicado;
-import com.vsalescode.minierp.catalogo.categoria.aplicacao.ExcecaoPaginacaoInvalida;
 import com.vsalescode.minierp.catalogo.categoria.dominio.ExcecaoCategoriaInvalida;
 
 /**
@@ -22,8 +21,7 @@ class TratadorErrosCategorias {
 
 	@ExceptionHandler({
 			ExcecaoCategoriaInvalida.class,
-			ExcecaoChaveIdempotenciaInvalida.class,
-			ExcecaoPaginacaoInvalida.class })
+			ExcecaoChaveIdempotenciaInvalida.class })
 	ProblemDetail requisicaoInvalida(RuntimeException excecao) {
 		return problema(HttpStatus.BAD_REQUEST, "Requisição inválida", excecao);
 	}
