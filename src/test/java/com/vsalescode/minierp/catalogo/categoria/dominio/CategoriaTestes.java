@@ -29,6 +29,30 @@ class CategoriaTestes {
 		assertThat(categoria.atualizadaEm()).isEqualTo(CRIADA_EM);
 	}
 
+	@Test
+	void reconstituiCategoriaComOEstadoSalvo() {
+		IdentificadorCategoria identificador = IdentificadorCategoria.novo();
+		Instant atualizadaEm = CRIADA_EM.plusSeconds(120);
+
+		Categoria categoria = Categoria.reconstituir(identificador, "Escritório", "Papelaria", false,
+				CRIADA_EM, atualizadaEm);
+
+		assertThat(categoria.identificador()).isEqualTo(identificador);
+		assertThat(categoria.nome()).isEqualTo("Escritório");
+		assertThat(categoria.descricao()).contains("Papelaria");
+		assertThat(categoria.estaAtiva()).isFalse();
+		assertThat(categoria.criadaEm()).isEqualTo(CRIADA_EM);
+		assertThat(categoria.atualizadaEm()).isEqualTo(atualizadaEm);
+	}
+
+	@Test
+	void rejeitaReconstituicaoComAtualizacaoAnteriorACriacao() {
+		assertThatThrownBy(() -> Categoria.reconstituir(IdentificadorCategoria.novo(), "Escritório", null, true,
+				CRIADA_EM, CRIADA_EM.minusSeconds(1)))
+				.isInstanceOf(ExcecaoCategoriaInvalida.class)
+				.hasMessage("A data da categoria não pode retroceder");
+	}
+
 	@ParameterizedTest
 	@NullAndEmptySource
 	@ValueSource(strings = { " ", "\t" })

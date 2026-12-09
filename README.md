@@ -1,6 +1,31 @@
 # Mini ERP
 
-API de um mini ERP para controle de estoque e vendas. Neste momento o repositório contém apenas a base do backend: Spring Boot, PostgreSQL, Flyway e os testes de integração. As funcionalidades do sistema serão adicionadas nas próximas etapas.
+[![CI](https://github.com/vsalescode/mini-erp/actions/workflows/ci.yml/badge.svg)](https://github.com/vsalescode/mini-erp/actions/workflows/ci.yml)
+
+API de um mini ERP para controle de estoque e vendas, feita com Spring Boot, PostgreSQL, Flyway e testes de integração com Testcontainers. O primeiro módulo pronto é o de categorias do catálogo; estoque e vendas são as próximas etapas.
+
+## API
+
+### Criar categoria
+
+A criação exige o cabeçalho `Idempotency-Key`. Repetir a mesma chave com o mesmo conteúdo devolve a categoria já criada, sem duplicar; repetir a chave com outro conteúdo responde `422`. O nome da categoria é único sem diferenciar maiúsculas; um nome já usado responde `409`.
+
+```powershell
+Invoke-RestMethod -Method Post http://localhost:8080/api/categorias `
+  -Headers @{ 'Idempotency-Key' = [guid]::NewGuid() } `
+  -ContentType 'application/json' `
+  -Body '{ "nome": "Material escolar", "descricao": "Cadernos e lápis" }'
+```
+
+### Listar categorias
+
+```powershell
+Invoke-RestMethod 'http://localhost:8080/api/categorias?nome=material&ativa=true&pagina=0&tamanho=20&ordenarPor=NOME&direcao=ASCENDENTE'
+```
+
+Todos os parâmetros são opcionais. `ordenarPor` aceita `NOME` ou `CRIADA_EM`, `direcao` aceita `ASCENDENTE` ou `DESCENDENTE` e `tamanho` vai de 1 a 100.
+
+Os erros seguem o formato Problem Details (RFC 9457), com `status`, `title` e `detail`.
 
 ## Rodando o projeto localmente
 
