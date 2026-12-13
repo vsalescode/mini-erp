@@ -1,7 +1,4 @@
-# ADR 001 — Arquitetura modular e hexagonal
-
-**Status:** aceito  
-**Data:** 31/08/2026
+# ADR 001: Arquitetura modular e hexagonal
 
 ## Contexto
 
