@@ -1,7 +1,4 @@
-# ADR 003 — Venda e baixa de estoque na mesma transação
-
-**Status:** aceito  
-**Data:** 09/12/2026
+# ADR 003: Venda e baixa de estoque na mesma transação
 
 ## Contexto
 

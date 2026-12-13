@@ -1,7 +1,4 @@
-# ADR 002 — Saldo de estoque com instruções atômicas
-
-**Status:** aceito  
-**Data:** 09/12/2026
+# ADR 002: Saldo de estoque com instruções atômicas
 
 ## Contexto
 
