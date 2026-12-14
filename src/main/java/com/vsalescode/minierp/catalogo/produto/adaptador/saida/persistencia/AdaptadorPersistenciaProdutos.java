@@ -89,6 +89,9 @@ class AdaptadorPersistenciaProdutos implements RepositorioProdutos {
 				String padrao = "%" + escaparCuringas(criterios.nome().toLowerCase(Locale.ROOT)) + "%";
 				predicados.add(construtor.like(construtor.lower(raiz.get("nome")), padrao, '\\'));
 			}
+			if (criterios.sku() != null) {
+				predicados.add(construtor.equal(raiz.get("sku"), criterios.sku()));
+			}
 			if (criterios.identificadorCategoria() != null) {
 				predicados.add(construtor.equal(raiz.get("identificadorCategoria"), criterios.identificadorCategoria()));
 			}

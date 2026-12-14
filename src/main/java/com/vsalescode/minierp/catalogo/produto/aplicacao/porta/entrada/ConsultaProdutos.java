@@ -1,14 +1,15 @@
 package com.vsalescode.minierp.catalogo.produto.aplicacao.porta.entrada;
 
+import java.util.Locale;
 import java.util.UUID;
 
 import com.vsalescode.minierp.compartilhado.aplicacao.ExcecaoPaginacaoInvalida;
 
 /**
- * Filtros opcionais por nome (trecho, sem diferenciar maiúsculas) e categoria. O resultado vem
+ * Filtros opcionais por nome (trecho, sem diferenciar maiúsculas), SKU (exato) e categoria. O resultado vem
  * ordenado por nome.
  */
-public record ConsultaProdutos(String nome, UUID identificadorCategoria, int pagina, int tamanho) {
+public record ConsultaProdutos(String nome, String sku, UUID identificadorCategoria, int pagina, int tamanho) {
 
 	public static final int TAMANHO_MAXIMO = 100;
 
@@ -21,6 +22,7 @@ public record ConsultaProdutos(String nome, UUID identificadorCategoria, int pag
 		}
 
 		nome = nome == null || nome.isBlank() ? null : nome.strip();
+		sku = sku == null || sku.isBlank() ? null : sku.strip().toUpperCase(Locale.ROOT);
 	}
 
 }
