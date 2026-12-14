@@ -64,7 +64,7 @@ Com a aplicação no ar, a documentação interativa fica em [http://localhost:8
 | `GET` | `/api/categorias` | Lista com `nome`, `ativa`, `pagina`, `tamanho`, `ordenarPor` e `direcao` |
 | `POST` | `/api/produtos` | Cria um produto |
 | `GET` | `/api/produtos/{id}` | Busca um produto |
-| `GET` | `/api/produtos` | Lista com `nome`, `identificadorCategoria`, `pagina` e `tamanho`, ordenado por nome |
+| `GET` | `/api/produtos` | Lista com `nome`, `sku`, `identificadorCategoria`, `pagina` e `tamanho`, ordenado por nome |
 | `GET` | `/api/produtos/{id}/estoque` | Saldo atual do produto |
 | `POST` | `/api/produtos/{id}/estoque/movimentacoes` | Registra uma entrada ou saída. Exige o cabeçalho `Idempotency-Key` |
 | `POST` | `/api/vendas` | Registra uma venda e baixa o estoque. Exige o cabeçalho `Idempotency-Key` |

@@ -21,6 +21,7 @@ public final class ServicoListarProdutos implements ListarProdutosCasoDeUso {
 	public PaginaProdutos executar(ConsultaProdutos consulta) {
 		ResultadoPesquisaProdutos resultado = repositorioProdutos.pesquisar(new CriteriosPesquisaProdutos(
 				consulta.nome(),
+				consulta.sku(),
 				consulta.identificadorCategoria(),
 				consulta.pagina(),
 				consulta.tamanho()));

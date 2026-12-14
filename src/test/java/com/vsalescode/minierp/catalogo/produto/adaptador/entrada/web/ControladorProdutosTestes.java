@@ -125,6 +125,26 @@ class ControladorProdutosTestes extends TesteIntegracao {
 		assertThat(resultado).bodyJson().extractingPath("$.conteudo[1].nome").isEqualTo("Lápis");
 	}
 
+	@Test
+	void buscaPeloSkuSemDiferenciarMaiusculas() {
+		dados.produto("CAD-10", "Caderno", papelaria);
+		dados.produto("CAD-100", "Caderno grande", papelaria);
+
+		MvcTestResult resultado = mvc.get().uri("/api/produtos?sku={sku}", " cad-10 ").exchange();
+
+		assertThat(resultado).hasStatusOk();
+		assertThat(resultado).bodyJson().extractingPath("$.totalElementos").isEqualTo(1);
+		assertThat(resultado).bodyJson().extractingPath("$.conteudo[0].sku").isEqualTo("CAD-10");
+	}
+
+	@Test
+	void skuInexistenteDevolvePaginaVazia() {
+		MvcTestResult resultado = mvc.get().uri("/api/produtos?sku=NAO-EXISTE").exchange();
+
+		assertThat(resultado).hasStatusOk();
+		assertThat(resultado).bodyJson().extractingPath("$.totalElementos").isEqualTo(0);
+	}
+
 	private MvcTestResult criar(String corpo) {
 		return mvc.post().uri("/api/produtos")
 				.contentType(MediaType.APPLICATION_JSON)
