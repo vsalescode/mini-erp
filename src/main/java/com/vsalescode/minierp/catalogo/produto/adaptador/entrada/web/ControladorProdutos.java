@@ -57,13 +57,14 @@ class ControladorProdutos {
 	}
 
 	@GetMapping
-	@Operation(summary = "Lista produtos por nome e categoria")
+	@Operation(summary = "Lista produtos por nome, SKU e categoria")
 	RespostaPaginaProdutos listar(
 			@RequestParam(required = false) String nome,
+			@RequestParam(required = false) String sku,
 			@RequestParam(required = false) UUID identificadorCategoria,
 			@RequestParam(defaultValue = "0") int pagina,
 			@RequestParam(defaultValue = "20") int tamanho) {
-		ConsultaProdutos consulta = new ConsultaProdutos(nome, identificadorCategoria, pagina, tamanho);
+		ConsultaProdutos consulta = new ConsultaProdutos(nome, sku, identificadorCategoria, pagina, tamanho);
 		return RespostaPaginaProdutos.aPartirDe(listarProdutos.executar(consulta));
 	}
 
